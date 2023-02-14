@@ -144,4 +144,36 @@ output:
 
 9) List the customer table if and only if one or more of the customers in the Customer table are located in SanJose. 
 
- 
+ select * from customers where (select count(city) from customers where city = 'sanjose')>=1 ;
+output:
++------+----------+---------+--------+------+
+| CNUM | CNAME    | CITY    | RATING | SNUM |
++------+----------+---------+--------+------+
+| 2001 | Hoffman  | London  |    100 | 1001 |
+| 2002 | Giovanni | Rome    |    200 | 1003 |
+| 2003 | Liu      | Sanjose |    200 | 1002 |
+| 2004 | Grass    | Berlin  |    300 | 1002 |
+| 2006 | Clemens  | London  |    100 | 1001 |
+| 2007 | Pereira  | Rome    |    100 | 1004 |
+| 2008 | Cisneros | Sanjose |    300 | 1007 |
++------+----------+---------+--------+------+
+
+10) Match salespeople to customers according to what city they live in.
+
+select sname , cname , s.city from salespeople as s , customers as c where c.city = s.city ;
+output:
+
++--------+----------+---------+
+| sname  | cname    | city    |
++--------+----------+---------+
+| Peel   | Hoffman  | London  |
+| Motika | Hoffman  | London  |
+| Fran   | Hoffman  | London  |
+| Serres | Liu      | Sanjose |
+| Peel   | Clemens  | London  |
+| Motika | Clemens  | London  |
+| Fran   | Clemens  | London  |
+| Serres | Cisneros | Sanjose |
++--------+----------+---------+
+
+
