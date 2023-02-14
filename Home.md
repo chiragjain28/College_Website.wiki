@@ -98,3 +98,29 @@ output:
 
 
 6) List names of all customers matched with the salespeople serving them.
+
+select c.cname as Customer , s.sname as ServingBy from customers as c
+inner join
+Salespeople as s where c.snum = s.snum group by c.snum ;
+output:
++----------+-----------+
+| Customer | ServingBy |
++----------+-----------+
+| Hoffman  | Peel      |
+| Liu      | Serres    |
+| Giovanni | AxelRod   |
+| Pereira  | Motika    |
+| Cisneros | RifKin    |
++----------+-----------+
+
+7) Find the names and numbers of all salespeople who have more than one customer.
+
+select sname , snum from salespeople where snum in (select snum from customers group by snum having count(snum) > 1 );
+output:
++--------+------+
+| sname  | snum |
++--------+------+
+| Peel   | 1001 |
+| Serres | 1002 |
++--------+------+
+
