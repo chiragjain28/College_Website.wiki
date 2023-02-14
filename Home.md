@@ -176,4 +176,31 @@ output:
 | Serres | Cisneros | Sanjose |
 +--------+----------+---------+
 
+11) Find all the customers in SanJose who have a rating above 200.
+
+select * from customers where city = "sanjose" and rating>=200 ;
+
+output:
++------+----------+---------+--------+------+
+| CNUM | CNAME    | CITY    | RATING | SNUM |
++------+----------+---------+--------+------+
+| 2003 | Liu      | Sanjose |    200 | 1002 |
+| 2008 | Cisneros | Sanjose |    300 | 1007 |
++------+----------+---------+--------+------+
+
+12) List the names and commissions of all salespeople in London. 
+
+select sname , comm from salespeople where city = 'london' ;
+
+output:
++--------+------+
+| sname  | comm |
++--------+------+
+| Peel   |   12 |
+| Motika |   11 |
+| Fran   |   25 |
++--------+------+
+3 rows in set (0.00 sec)
+
+13) List all the orders of Salesperson Motika from the orders table.
 
