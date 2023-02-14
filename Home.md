@@ -124,3 +124,24 @@ output:
 | Serres | 1002 |
 +--------+------+
 
+8) Count the orders of each of the salespeople and output the results in descending order. 
+ 
+ select s.snum , s.sname , count(o.snum) as count from salespeople as s
+ inner join
+ orders as o where o.snum = s.snum
+ group by o.snum order by count desc ;
+
+ output :
++------+---------+-------+
+| snum | sname   | count |
++------+---------+-------+
+| 1001 | Peel    |     3 |
+| 1002 | Serres  |     3 |
+| 1007 | RifKin  |     2 |
+| 1003 | AxelRod |     1 |
+| 1004 | Motika  |     1 |
++------+---------+-------+
+
+9) List the customer table if and only if one or more of the customers in the Customer table are located in SanJose. 
+
+ 
