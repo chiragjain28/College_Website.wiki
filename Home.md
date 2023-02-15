@@ -327,3 +327,237 @@ output:
 3 rows in set (1.02 sec)
 
 21) List all the largest orders for October 3, for each salesperson.
+
+22) Find all customers located in cities where Serres has customers. 
+
+select cnum , cname , city from customers where city in (select city from customers where snum = (select snum from salespeople where sname = "serres")) ;
+output: 
++------+----------+---------+
+| cnum | cname    | city    |
++------+----------+---------+
+| 2003 | Liu      | Sanjose |
+| 2004 | Grass    | Berlin  |
+| 2008 | Cisneros | Sanjose |
++------+----------+---------+
+
+23) Select all customers with a rating above 200.
+
+ select cnum , cname , city , rating from customers where rating > 200 ;
+output:
++------+----------+---------+--------+
+| cnum | cname    | city    | rating |
++------+----------+---------+--------+
+| 2004 | Grass    | Berlin  |    300 |
+| 2008 | Cisneros | Sanjose |    300 |
++------+----------+---------+--------+
+
+24) Count the number of salespeople currently having orders in the orders table. 
+ select count(distinct(snum)) as Salespeople_Orders from orders ;
++--------------------+
+| Salespeople_Orders |
++--------------------+
+|                  5 |
++--------------------+
+
+25) Write a query that produces all customers serviced by salespeople with a commission above 12%. Output the customer’s name, salesperson’s name and the salesperson’s rate of commission. 
+
+select c.cname , s.sname , s.comm from customers as c
+inner join
+salespeople as s where s.snum = c.snum and s.comm>12 ;
+
+output:
++----------+--------+------+
+| cname    | sname  | comm |
++----------+--------+------+
+| Liu      | Serres |   13 |
+| Grass    | Serres |   13 |
+| Cisneros | RifKin |   15 |
++----------+--------+------+
+
+26) Find salespeople who have multiple customers. 
+
+select s.snum , s.sname , count(c.snum) as count from salespeople as s
+inner join
+customers as c where c.snum = s.snum group by c.snum having count>1 ;
+output:
++------+--------+-------+
+| snum | sname  | count |
++------+--------+-------+
+| 1001 | Peel   |     2 |
+| 1002 | Serres |     2 |
++------+--------+-------+
+
+27) Find salespeople with customers located in their own cities.
+
+select s.sname , c.cname , s.city from salespeople as s
+inner join
+customers as c where c.city = s.city and c.snum = s.snum ;
+output:
++--------+---------+---------+
+| sname  | cname   | city    |
++--------+---------+---------+
+| Peel   | Hoffman | London  |
+| Serres | Liu     | Sanjose |
+| Peel   | Clemens | London  |
++--------+---------+---------+
+3 rows in set (0.00 sec)
+
+28) Find all salespeople whose name starts with ‘P’ and fourth character is ‘I’.
+Empty set (0.03 sec)
+
+29)  Write a query that uses a subquery to obtain all orders for the customer named ‘Cisneros’. Assume you do not know his customer number. 
+
+select onum , amt , odate , cnum from orders where cnum in (select cnum from customers where cname="cisneros") ;
+output:
++------+---------+----------+------+
+| onum | amt     | odate    | cnum |
++------+---------+----------+------+
+| 3001 |   18.69 | 10/03/90 | 2008 |
+| 3006 | 1098.16 | 10/03/90 | 2008 |
++------+---------+----------+------+
+2 rows in set (0.00 sec)
+
+30) Find the largest orders for Serres and Rifkin. 
+
+select s.sname , max(o.amt) from salespeople as s
+inner join
+orders as o where o.snum=s.snum group by o.snum having o.snum in (select snum from salespeople where sname = "serres" or sname="rifkin") ;
+
+output:
++--------+------------+
+| sname  | max(o.amt) |
++--------+------------+
+| RifKin |    1098.16 |
+| Serres |    5160.45 |
++--------+------------+
+
+31) Sort the salespeople table in the following order: snum, sname, commission, city. 
+
+// Sort By snum
+select * from salespeople order by snum ;
+output:
++------+---------+-----------+------+
+| SNUM | SNAME   | CITY      | COMM |
++------+---------+-----------+------+
+| 1001 | Peel    | London    |   12 |
+| 1002 | Serres  | Sanjose   |   13 |
+| 1003 | AxelRod | New York  |   10 |
+| 1004 | Motika  | London    |   11 |
+| 1007 | RifKin  | Barcelona |   15 |
+| 1008 | Fran    | London    |   25 |
++------+---------+-----------+------+
+
+// Sort By sname
+select * from salespeople order by sname ;
++------+---------+-----------+------+
+| SNUM | SNAME   | CITY      | COMM |
++------+---------+-----------+------+
+| 1003 | AxelRod | New York  |   10 |
+| 1008 | Fran    | London    |   25 |
+| 1004 | Motika  | London    |   11 |
+| 1001 | Peel    | London    |   12 |
+| 1007 | RifKin  | Barcelona |   15 |
+| 1002 | Serres  | Sanjose   |   13 |
++------+---------+-----------+------+
+
+// Sort By commision 
+select * from salespeople order by comm ;
++------+---------+-----------+------+
+| SNUM | SNAME   | CITY      | COMM |
++------+---------+-----------+------+
+| 1003 | AxelRod | New York  |   10 |
+| 1004 | Motika  | London    |   11 |
+| 1001 | Peel    | London    |   12 |
+| 1002 | Serres  | Sanjose   |   13 |
+| 1007 | RifKin  | Barcelona |   15 |
+| 1008 | Fran    | London    |   25 |
++------+---------+-----------+------+
+
+// Sort By city 
+select * from salespeople order by city;
++------+---------+-----------+------+
+| SNUM | SNAME   | CITY      | COMM |
++------+---------+-----------+------+
+| 1007 | RifKin  | Barcelona |   15 |
+| 1001 | Peel    | London    |   12 |
+| 1004 | Motika  | London    |   11 |
+| 1008 | Fran    | London    |   25 |
+| 1003 | AxelRod | New York  |   10 |
+| 1002 | Serres  | Sanjose   |   13 |
++------+---------+-----------+------+
+
+32) Select all customers whose names fall in between ‘A’ and ‘G’ alphabetical range. 
+select cnum, cname , city from customers where cname between 'A%' and 'G%' ;
+output:
++------+----------+---------+
+| cnum | cname    | city    |
++------+----------+---------+
+| 2006 | Clemens  | London  |
+| 2008 | Cisneros | Sanjose |
++------+----------+---------+
+
+33) Select all the possible combinations of customers you can assign. 
+
+34) Select all orders that are greater than the average for October 4. 
+
+ select * from orders where amt > (select avg(amt) from orders group by odate having odate="10/04/90") order by amt ;
+output:
++------+---------+----------+------+------+
+| ONUM | AMT     | ODATE    | CNUM | SNUM |
++------+---------+----------+------+------+
+| 3006 | 1098.16 | 10/03/90 | 2008 | 1007 |
+| 3010 | 1309.95 | 10/06/90 | 2004 | 1002 |
+| 3009 | 1713.23 | 10/04/90 | 2002 | 1003 |
+| 3002 | 1900.10 | 10/03/90 | 2007 | 1004 |
+| 3008 | 4723.00 | 10/05/90 | 2006 | 1001 |
+| 3005 | 5160.45 | 10/03/90 | 2003 | 1002 |
+| 3011 | 9891.88 | 10/06/90 | 2006 | 1001 |
++------+---------+----------+------+------+
+
+35) Write a select command using correlated subquery that selects the names and numbers of all customers with ratings equal to the maximum for their city. 
+
+36) Write a query that totals the orders for each day and places the results in descending order. 
+
+select odate, sum(amt) as Total from orders group by odate order by total desc ;
+
+output:
++----------+----------+
+| odate    | Total    |
++----------+----------+
+| 10/06/90 | 11201.83 |
+| 10/03/90 |  8944.59 |
+| 10/05/90 |  4723.00 |
+| 10/04/90 |  1788.98 |
++----------+----------+
+
+37) Write a select command that produces the rating followed by the name of each customer in SanJose.
+
+select cnum , cname , rating from customers where city ="sanjose" ;
+output:
++------+----------+--------+
+| cnum | cname    | rating |
++------+----------+--------+
+| 2003 | Liu      |    200 |
+| 2008 | Cisneros |    300 |
++------+----------+--------+
+
+38) Find all orders with amounts smaller than any amount for a customer in SanJose. 
+
+
+39) Find all orders with above average amounts for their customers. 
+
+
+40) Write a query that selects the highest rating in each city.
+
+select city , max(rating) as highest_Rating from customers group by city ;
+output:
++---------+----------------+
+| city    | highest_Rating |
++---------+----------------+
+| London  |            100 |
+| Rome    |            200 |
+| Sanjose |            300 |
+| Berlin  |            300 |
++---------+----------------+
+
+
