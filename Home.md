@@ -203,4 +203,127 @@ output:
 3 rows in set (0.00 sec)
 
 13) List all the orders of Salesperson Motika from the orders table.
+# without join
+select * from orders where snum in (select snum from salespeople where sname = "motika") ;
+output:
++------+---------+----------+------+------+
+| ONUM | AMT     | ODATE    | CNUM | SNUM |
++------+---------+----------+------+------+
+| 3002 | 1900.10 | 10/03/90 | 2007 | 1004 |
++------+---------+----------+------+------+
+1 row in set (0.21 sec)
 
+# with JOIN
+select s.sname , o.* from salespeople as s
+inner join
+orders as o where o.snum = s.snum and s.sname = "motika" ;
+output:
++--------+------+---------+----------+------+------+
+| sname  | ONUM | AMT     | ODATE    | CNUM | SNUM |
++--------+------+---------+----------+------+------+
+| Motika | 3002 | 1900.10 | 10/03/90 | 2007 | 1004 |
++--------+------+---------+----------+------+------+
+
+14) Find all customers who booked orders on October 3.
+
+select c.cnum ,c.cname , c.city , o.odate from customers as c
+inner join
+orders as o where o.cnum = c.cnum and o.odate = "10/03/90" order by c.cnum;
+output:
++------+----------+---------+----------+
+| cnum | cname    | city    | odate    |
++------+----------+---------+----------+
+| 2001 | Hoffman  | London  | 10/03/90 |
+| 2003 | Liu      | Sanjose | 10/03/90 |
+| 2007 | Pereira  | Rome    | 10/03/90 |
+| 2008 | Cisneros | Sanjose | 10/03/90 |
+| 2008 | Cisneros | Sanjose | 10/03/90 |
++------+----------+---------+----------+
+
+15) Give the sums of the amounts from the Orders table, grouped by date, eliminating all those dates where the SUM was not at least 2000 above the maximum Amount. 
+select onum,sum(amt) as totalAmount ,odate from orders group by odate having totalAmount >= 2000;
+output:
++------+-------------+----------+
+| onum | totalAmount | odate    |
++------+-------------+----------+
+| 3001 |     8944.59 | 10/03/90 |
+| 3008 |     4723.00 | 10/05/90 |
+| 3010 |    11201.83 | 10/06/90 |
++------+-------------+----------+
+3 rows in set (0.03 sec)
+
+16) Select all orders that had amounts that were greater than at least one of the orders from October 6.\
+
+select * from orders where amt > (select min(amt) from orders where odate="10/06/90") ;
+output:
++------+---------+----------+------+------+
+| ONUM | AMT     | ODATE    | CNUM | SNUM |
++------+---------+----------+------+------+
+| 3002 | 1900.10 | 10/03/90 | 2007 | 1004 |
+| 3005 | 5160.45 | 10/03/90 | 2003 | 1002 |
+| 3008 | 4723.00 | 10/05/90 | 2006 | 1001 |
+| 3009 | 1713.23 | 10/04/90 | 2002 | 1003 |
+| 3011 | 9891.88 | 10/06/90 | 2006 | 1001 |
++------+---------+----------+------+------+
+
+17) Write a query that uses the EXISTS operator to extract all salespeople who have customers with a rating of 300.
+
+select snum , sname from salespeople where exists 
+( select rating from customers where customers.snum=salespeople.snum and rating = 300 );
+
+output:
++------+--------+
+| snum | sname  |
++------+--------+
+| 1002 | Serres |
+| 1007 | RifKin |
++------+--------+
+2 rows in set (0.02 sec)
+
+18) Find all customers whose cnum is 1000 above the snum of Serres. 
+
+select * from customers where cnum-1000 > (select snum from salespeople where sname = "serres") ;
+output:
++------+----------+---------+--------+------+
+| CNUM | CNAME    | CITY    | RATING | SNUM |
++------+----------+---------+--------+------+
+| 2003 | Liu      | Sanjose |    200 | 1002 |
+| 2004 | Grass    | Berlin  |    300 | 1002 |
+| 2006 | Clemens  | London  |    100 | 1001 |
+| 2007 | Pereira  | Rome    |    100 | 1004 |
+| 2008 | Cisneros | Sanjose |    300 | 1007 |
++------+----------+---------+--------+------+
+5 rows in set (0.06 sec)
+
+
+19) Give the salespeople’s commissions as percentages instead of decimal numbers. 
+
+select snum, sname , comm as CommissionPercent from salespeople ;
+output:
+
++------+---------+-------------------+
+| snum | sname   | CommissionPercent |
++------+---------+-------------------+
+| 1001 | Peel    |                12 |
+| 1002 | Serres  |                13 |
+| 1003 | AxelRod |                10 |
+| 1004 | Motika  |                11 |
+| 1007 | RifKin  |                15 |
+| 1008 | Fran    |                25 |
++------+---------+-------------------+
+6 rows in set (0.00 sec)
+
+20) Find the largest order taken by each salesperson on each date, eliminating those Maximum orders, which are less than 3000. 
+
+select s.snum , sname , o.amt , o.odate from salespeople as s , orders as o where exists(select amt from orders where s.snum = o.snum and o.amt > 3000 group by odate) ;
+output:
++------+--------+---------+----------+
+| snum | sname  | amt     | odate    |
++------+--------+---------+----------+
+| 1002 | Serres | 5160.45 | 10/03/90 |
+| 1001 | Peel   | 4723.00 | 10/05/90 |
+| 1001 | Peel   | 9891.88 | 10/06/90 |
++------+--------+---------+----------+
+3 rows in set (1.02 sec)
+
+21) List all the largest orders for October 3, for each salesperson.
