@@ -648,3 +648,141 @@ customers as c where o.cnum = c.cnum;
 +------+----------+
 10 rows in set (0.00 sec)
 
+48) Write a query that selects all the customers whose ratings are equal to or greater than ANY(in the SQL sense) of ‘Serres’. 
+
+
+49) Write two queries that will produce all orders taken on October 3 or October 4.
+ 
+select * from orders where odate = "10/03/90" or odate ="10/04/90" ;
+output:
++------+---------+----------+------+------+
+| ONUM | AMT     | ODATE    | CNUM | SNUM |
++------+---------+----------+------+------+
+| 3001 |   18.69 | 10/03/90 | 2008 | 1007 |
+| 3002 | 1900.10 | 10/03/90 | 2007 | 1004 |
+| 3003 |  767.19 | 10/03/90 | 2001 | 1001 |
+| 3005 | 5160.45 | 10/03/90 | 2003 | 1002 |
+| 3006 | 1098.16 | 10/03/90 | 2008 | 1007 |
+| 3007 |   75.75 | 10/04/90 | 2004 | 1002 |
+| 3009 | 1713.23 | 10/04/90 | 2002 | 1003 |
++------+---------+----------+------+------+
+
+select * from orders where odate in ("10/03/90","10/04/90") ;
++------+---------+----------+------+------+
+| ONUM | AMT     | ODATE    | CNUM | SNUM |
++------+---------+----------+------+------+
+| 3001 |   18.69 | 10/03/90 | 2008 | 1007 |
+| 3002 | 1900.10 | 10/03/90 | 2007 | 1004 |
+| 3003 |  767.19 | 10/03/90 | 2001 | 1001 |
+| 3005 | 5160.45 | 10/03/90 | 2003 | 1002 |
+| 3006 | 1098.16 | 10/03/90 | 2008 | 1007 |
+| 3007 |   75.75 | 10/04/90 | 2004 | 1002 |
+| 3009 | 1713.23 | 10/04/90 | 2002 | 1003 |
++------+---------+----------+------+------+
+7 rows in set (0.02 sec)
+
+50) Find only those customers whose ratings are higher than every customer in Rome. 
+
+select * from customers where rating > (select max(rating) from customers where city="rome") ;
+output:
++------+----------+---------+--------+------+
+| CNUM | CNAME    | CITY    | RATING | SNUM |
++------+----------+---------+--------+------+
+| 2004 | Grass    | Berlin  |    300 | 1002 |
+| 2008 | Cisneros | Sanjose |    300 | 1007 |
++------+----------+---------+--------+------+
+
+51) Write a query on the Customers table whose output will exclude all customers with a rating&lt;= 100.00, unless they are located in Rome. 
+
+select * from customers where city="rome" or  rating != 100 ;
+output:
++------+----------+---------+--------+------+
+| CNUM | CNAME    | CITY    | RATING | SNUM |
++------+----------+---------+--------+------+
+| 2002 | Giovanni | Rome    |    200 | 1003 |
+| 2003 | Liu      | Sanjose |    200 | 1002 |
+| 2004 | Grass    | Berlin  |    300 | 1002 |
+| 2007 | Pereira  | Rome    |    100 | 1004 |
+| 2008 | Cisneros | Sanjose |    300 | 1007 |
++------+----------+---------+--------+------+
+5 rows in set (0.00 sec)
+
+52) Find all rows from the customer’s table for which the salesperson number is 1001.
+
+select * from customers where snum = 1001 ;
+output:
++------+---------+--------+--------+------+
+| CNUM | CNAME   | CITY   | RATING | SNUM |
++------+---------+--------+--------+------+
+| 2001 | Hoffman | London |    100 | 1001 |
+| 2006 | Clemens | London |    100 | 1001 |
++------+---------+--------+--------+------+
+2 rows in set (0.14 sec)
+
+53) Find the total amount in orders for each salesperson where their total of amounts are greater than the amount of the largest order in the table.
+
+select snum , sum(amt) as total from orders group by snum having total > max(amt) ;
+output:
++------+----------+
+| snum | total    |
++------+----------+
+| 1001 | 15382.07 |
+| 1002 |  6546.15 |
+| 1007 |  1116.85 |
++------+----------+
+3 rows in set (0.05 sec)
+
+54) Write a query that selects all orders save those with zeroes or NULL in the amount file.
+
+SELECT * FROM orders WHERE AMT = 0 OR NULL;
+output: 
+Empty set (0.00 sec)
+
+55) Produce all combinations of salespeople and customer names such that the former precedes the latter alphabetically, and the latter has a rating of less than 200. 
+
+56) Find all salespeople name and commission.
+
+SELECT sname , comm FROM salespeople ;
+output:
++---------+------+
+| sname   | comm |
++---------+------+
+| Peel    |   12 |
+| Serres  |   13 |
+| AxelRod |   10 |
+| Motika  |   11 |
+| RifKin  |   15 |
+| Fran    |   25 |
++---------+------+
+
+57) Write a query that produces the names and cities of all customers with the same rating as Hoffman. Write the query using Hoffman’s cnum rather than his rating, so that it would still be usable if his rating is changed.
+
+SELECT cname , city FROM customers WHERE rating = (SELECT rating FROM customers WHERE cnum = 2001);
+output:
++---------+--------+
+| cname   | city   |
++---------+--------+
+| Hoffman | London |
+| Clemens | London |
+| Pereira | Rome   |
++---------+--------+
+
+58) Find all salespeople for whom there are customers that follow them in alphabetical order. 
+
+SELECT s.sname as Salespeople , c.cname as Customers FROM salespeople as s
+INNER JOIN
+customers as c WHERE c.snum = s.snum ORDER BY c.cname ;
+output:
++-------------+-----------+
+| Salespeople | Customers |
++-------------+-----------+
+| RifKin      | Cisneros  |
+| Peel        | Clemens   |
+| AxelRod     | Giovanni  |
+| Serres      | Grass     |
+| Peel        | Hoffman   |
+| Serres      | Liu       |
+| Motika      | Pereira   |
++-------------+-----------+
+7 rows in set (0.09 sec)
+
