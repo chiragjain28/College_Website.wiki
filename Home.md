@@ -328,6 +328,18 @@ output:
 
 21) List all the largest orders for October 3, for each salesperson.
 
+SELECT snum ,max(amt) from orders where odate = "10/03/90" group by snum ;
+output:
++------+----------+
+| snum | max(amt) |
++------+----------+
+| 1001 |   767.19 |
+| 1002 |  5160.45 |
+| 1004 |  1900.10 |
+| 1007 |  1098.16 |
++------+----------+
+4 rows in set (0.00 sec)
+
 22) Find all customers located in cities where Serres has customers. 
 
 select cnum , cname , city from customers where city in (select city from customers where snum = (select snum from salespeople where sname = "serres")) ;
@@ -591,6 +603,19 @@ output:
 +------+---------+-----------+------+
 
 45) Write a query that joins the Customer table to itself to find all pairs or customers served by a single salesperson.
+
+SELECT  c1.cname , c2.cname , c1.snum as ServedBy FROM customers c1
+INNER JOIN
+customers c2 WHERE c1.snum = c2.snum AND c1.cname != c2.cname;
+output:
++---------+---------+----------+
+| cname   | cname   | ServedBy |
++---------+---------+----------+
+| Hoffman | Clemens |     1001 |
+| Liu     | Grass   |     1002 |
+| Grass   | Liu     |     1002 |
+| Clemens | Hoffman |     1001 |
++---------+---------+----------+
 
 46) Write a query that will give you all orders for more than $1000.00. 
 
@@ -972,4 +997,19 @@ output:
 | 3011 | 9891.88 |
 | 3002 | 1900.10 |
 +------+---------+
+
+70) Find all orders by customers not located in the same cities as their salespeople. 
+
+SELECT onum , amt , odate FROM orders WHERE cnum IN (SELECT c.cnum FROM customers c , salespeople s WHERE c.city != s.city AND s.snum=c.snum) ;
+output:
++------+---------+----------+
+| onum | amt     | odate    |
++------+---------+----------+
+| 3009 | 1713.23 | 10/04/90 |
+| 3007 |   75.75 | 10/04/90 |
+| 3010 | 1309.95 | 10/06/90 |
+| 3002 | 1900.10 | 10/03/90 |
+| 3001 |   18.69 | 10/03/90 |
+| 3006 | 1098.16 | 10/03/90 |
++------+---------+----------+
 
