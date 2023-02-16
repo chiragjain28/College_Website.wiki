@@ -499,11 +499,24 @@ select * from salespeople order by city;
 +------+---------+-----------+------+
 
 32) Select all customers whose names fall in between ‘A’ and ‘G’ alphabetical range. 
-select cnum, cname , city from customers where cname between 'A%' and 'G%' ;
+
+// Exclusive
+SELECT cnum, cname , city FROM customers WHERE cname BETWEEN 'a%' AND 'g%' ;
++------+----------+---------+
+| cnum | cname    | city    |
++------+----------+---------+
+| 2006 | Clemens  | London  |
+| 2008 | Cisneros | Sanjose |
++------+----------+---------+
+
+// Inclusive
+SELECT cnum, cname , city FROM customers WHERE cname LIKE 'a%' OR cname LIKE 'g%' OR cname BETWEEN 'a%' AND 'g%' ;
 output:
 +------+----------+---------+
 | cnum | cname    | city    |
 +------+----------+---------+
+| 2002 | Giovanni | Rome    |
+| 2004 | Grass    | Berlin  |
 | 2006 | Clemens  | London  |
 | 2008 | Cisneros | Sanjose |
 +------+----------+---------+
@@ -553,8 +566,23 @@ output:
 | 2008 | Cisneros |    300 |
 +------+----------+--------+
 
-38) Find all orders with amounts smaller than any amount for a customer in SanJose. 
-
+38) Find all orders with amounts smaller than any amount for a customer in SanJose.
+ 
+SELECT * FROM orders WHERE amt < ANY ( SELECT amt FROM orders WHERE cnum IN (SELECT cnum FROM customers WHERE city = "sanjose" ) ) ;
+OR
+SELECT * FROM orders WHERE amt < ( SELECT MAX(amt) FROM orders WHERE cnum IN (SELECT cnum FROM customers WHERE city = "sanjose" ) ) ;
++------+---------+----------+------+------+
+| ONUM | AMT     | ODATE    | CNUM | SNUM |
++------+---------+----------+------+------+
+| 3001 |   18.69 | 10/03/90 | 2008 | 1007 |
+| 3002 | 1900.10 | 10/03/90 | 2007 | 1004 |
+| 3003 |  767.19 | 10/03/90 | 2001 | 1001 |
+| 3006 | 1098.16 | 10/03/90 | 2008 | 1007 |
+| 3007 |   75.75 | 10/04/90 | 2004 | 1002 |
+| 3008 | 4723.00 | 10/05/90 | 2006 | 1001 |
+| 3009 | 1713.23 | 10/04/90 | 2002 | 1003 |
+| 3010 | 1309.95 | 10/06/90 | 2004 | 1002 |
++------+---------+----------+------+------+
 
 39) Find all orders with above average amounts for their customers. 
 
@@ -572,9 +600,31 @@ output:
 | Berlin  |            300 |
 +---------+----------------+
 
-41) Write a query that calculates the amount of the salesperson’s commission on each order by a customer with a rating above 100.00. 
+41) Write a query that calculates the amount of the salesperson’s commission on each order by a customer with a rating above 100.00.
+
+SELECT * , s.comm /100 * o.amt as Commision FROM salespeople s, orders o WHERE o.snum = s.snum AND o.cnum IN (SELECT cnum FROM customers WHERE rating > 100) ;
+output:
++------+---------+-----------+------+------+---------+----------+------+------+------------+
+| SNUM | SNAME   | CITY      | COMM | ONUM | AMT     | ODATE    | CNUM | SNUM | Commision  |
++------+---------+-----------+------+------+---------+----------+------+------+------------+
+| 1003 | AxelRod | New York  |   10 | 3009 | 1713.23 | 10/04/90 | 2002 | 1003 | 171.323000 |
+| 1002 | Serres  | Sanjose   |   13 | 3005 | 5160.45 | 10/03/90 | 2003 | 1002 | 670.858500 |
+| 1002 | Serres  | Sanjose   |   13 | 3007 |   75.75 | 10/04/90 | 2004 | 1002 |   9.847500 |
+| 1002 | Serres  | Sanjose   |   13 | 3010 | 1309.95 | 10/06/90 | 2004 | 1002 | 170.293500 |
+| 1007 | RifKin  | Barcelona |   15 | 3001 |   18.69 | 10/03/90 | 2008 | 1007 |   2.803500 |
+| 1007 | RifKin  | Barcelona |   15 | 3006 | 1098.16 | 10/03/90 | 2008 | 1007 | 164.724000 |
++------+---------+-----------+------+------+---------+----------+------+------+------------+
 
 42) Count the customers with ratings above SanJose’s average. 
+
+SELECT cnum , cname , rating FROM customers WHERE rating > ( SELECT AVG(rating) FROM customers WHERE city = "sanjose");
+output: 
++------+----------+--------+
+| cnum | cname    | rating |
++------+----------+--------+
+| 2004 | Grass    |    300 |
+| 2008 | Cisneros |    300 |
++------+----------+--------+
 
 43) Find all salespeople that are located in either Barcelona or London. 
 
@@ -1013,3 +1063,154 @@ output:
 | 3006 | 1098.16 | 10/03/90 |
 +------+---------+----------+
 
+71) Find all salespeople who have customers with more than one current order.
+
+SELECT sname FROM salespeople WHERE snum IN ( SELECT snum FROM customers WHERE cnum IN (SELECT cnum FROM orders GROUP BY cnum HAVING COUNT(onum) > 1) ) ;
+
+output:
++--------+
+| sname  |
++--------+
+| Peel   |
+| Serres |
+| RifKin |
++--------+
+
+72) Write a query that extracts from the customer’s table every customer assigned to a salesperson, who is currently having at least one another customer(besides the customer being selected) with orders in the Orders Table.
+
+SELECT cnum , cname FROM 
+(SELECT cnum ,cname , snum FROM customers WHERE snum IN (SELECT snum FROM customers GROUP BY snum HAVING COUNT(snum) > 1 ) ) AS myTable  
+WHERE cnum IN (SELECT cnum FROM orders);
+output: 
+
++------+---------+
+| cnum | cname   |
++------+---------+
+| 2001 | Hoffman |
+| 2003 | Liu     |
+| 2004 | Grass   |
+| 2006 | Clemens |
++------+---------+
+
+
+73) Write a query on the customer’s table that will find the highest rating in each city. Put the output in this form: for the city (city), the highest rating is (rating). 
+
+SELECT city , MAX(rating) AS Rating FROM customers GROUP BY city ;
+output:
++---------+--------+
+| city    | Rating |
++---------+--------+
+| London  |    100 |
+| Rome    |    200 |
+| Sanjose |    300 |
+| Berlin  |    300 |
++---------+--------+
+
+74) Write a query that will produce the snum values of all salespeople with orders, having amt greater than 1000 in the Orders Table(without repeats).
+
+SELECT DISTINCT(snum) FROM orders WHERE amt > 1000 ;
+output:
+
++------+
+| snum |
++------+
+| 1001 |
+| 1002 |
+| 1003 |
+| 1004 |
+| 1007 |
++------+
+
+
+75) Write a query that lists customers in a descending order of rating. Output the rating field first, followed by the customer’s names and numbers. 
+
+SELECT Rating , cname AS Name , cnum AS Number FROM customers ORDER BY rating DESC ;
+output:
++--------+----------+--------+
+| Rating | Name     | Number |
++--------+----------+--------+
+|    300 | Grass    |   2004 |
+|    300 | Cisneros |   2008 |
+|    200 | Giovanni |   2002 |
+|    200 | Liu      |   2003 |
+|    100 | Hoffman  |   2001 |
+|    100 | Clemens  |   2006 |
+|    100 | Pereira  |   2007 |
++--------+----------+--------+
+
+76) Find the average commission for salespeople in London. 
+
+SELECT AVG(comm) AS AverageCommision FROM salespeople WHERE city = "London" ;
+output:
++------------------+
+| AverageCommision |
++------------------+
+|          16.0000 |
++------------------+
+
+77) Find all orders credited to the same salesperson who serves Hoffman.(cnum 2001). 
+
+SELECT * FROM orders WHERE snum IN (SELECT snum FROM customers WHERE cname = "hoffman") ; 
+output:
++------+---------+----------+------+------+
+| ONUM | AMT     | ODATE    | CNUM | SNUM |
++------+---------+----------+------+------+
+| 3003 |  767.19 | 10/03/90 | 2001 | 1001 |
+| 3008 | 4723.00 | 10/05/90 | 2006 | 1001 |
+| 3011 | 9891.88 | 10/06/90 | 2006 | 1001 |
++------+---------+----------+------+------+
+3 rows in set (0.00 sec)
+
+78) Find all salespeople whose commission is in between 0.10 and 0.12(both inclusive). 
+
+SELECT * FROM salespeople WHERE comm/100 = 0.10 OR comm/100 = 0.12 OR comm/100 BETWEEN 0.10 AND 0.12 ;
+output:
++------+---------+----------+------+
+| SNUM | SNAME   | CITY     | COMM |
++------+---------+----------+------+
+| 1001 | Peel    | London   |   12 |
+| 1003 | AxelRod | New York |   10 |
+| 1004 | Motika  | London   |   11 |
++------+---------+----------+------+
+3 rows in set (0.00 sec)
+
+
+79) Write a query that will give you the names and cities of all salespeople in London with a commission above 0.10.
+
+SELECT sname , city FROM salespeople WHERE city = "london" AND comm/100 > 0.10 ;
+output:
++--------+--------+
+| sname  | city   |
++--------+--------+
+| Peel   | London |
+| Motika | London |
+| Fran   | London |
++--------+--------+
+
+80) Write a query that selects each customer’s smallest order
+
+SELECT c.cname , o.cnum , MIN(o.amt) AS SmallestOrder FROM orders o , customers c WHERE c.cnum = o.cnum GROUP BY o.cnum ;
+
+output:
++----------+------+---------------+
+| cname    | cnum | SmallestOrder |
++----------+------+---------------+
+| Hoffman  | 2001 |        767.19 |
+| Giovanni | 2002 |       1713.23 |
+| Liu      | 2003 |       5160.45 |
+| Grass    | 2004 |         75.75 |
+| Clemens  | 2006 |       4723.00 |
+| Pereira  | 2007 |       1900.10 |
+| Cisneros | 2008 |         18.69 |
++----------+------+---------------+
+7 rows in set (0.00 sec)
+
+81) Write a query that selects the first customer in alphabetical order whose name begins with ‘G’. 
+
+SELECT * FROM customers WHERE cname LIKE 'G%' ORDER BY cname LIMIT 1 ;
+output:
++------+----------+------+--------+------+
+| CNUM | CNAME    | CITY | RATING | SNUM |
++------+----------+------+--------+------+
+| 2002 | Giovanni | Rome |    200 | 1003 |
++------+----------+------+--------+------+
