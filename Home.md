@@ -650,6 +650,15 @@ customers as c where o.cnum = c.cnum;
 
 48) Write a query that selects all the customers whose ratings are equal to or greater than ANY(in the SQL sense) of ‘Serres’. 
 
+SELECT * FROM customers WHERE rating >= ANY (SELECT rating FROM customers WHERE snum = (SELECT snum FROM salespeople WHERE sname = "serres") ) ;
++------+----------+---------+--------+------+
+| CNUM | CNAME    | CITY    | RATING | SNUM |
++------+----------+---------+--------+------+
+| 2002 | Giovanni | Rome    |    200 | 1003 |
+| 2003 | Liu      | Sanjose |    200 | 1002 |
+| 2004 | Grass    | Berlin  |    300 | 1002 |
+| 2008 | Cisneros | Sanjose |    300 | 1007 |
++------+----------+---------+--------+------+
 
 49) Write two queries that will produce all orders taken on October 3 or October 4.
  
@@ -785,4 +794,182 @@ output:
 | Motika      | Pereira   |
 +-------------+-----------+
 7 rows in set (0.09 sec)
+
+59) Write a query that produces the names and ratings of all customers who have average orders.
+
+SELECT cname , rating FROM customers , orders WHERE orders.amt = (SELECT AVG(amt) FROM orders) ;
+output: 
+Empty set (0.53 sec)
+
+
+60) Find the SUM of all Amounts from the orders table. 
+
+SELECT SUM(amt) FROM orders ;
+output:
++----------+
+| SUM(amt) |
++----------+
+| 26658.40 |
++----------+
+
+61) Write a SELECT command that produces the order number, amount, and the date from rows in the order table.
+
+SELECT onum , amt , odate FROM orders ;
+output:
++------+---------+----------+
+| onum | amt     | odate    |
++------+---------+----------+
+| 3001 |   18.69 | 10/03/90 |
+| 3002 | 1900.10 | 10/03/90 |
+| 3003 |  767.19 | 10/03/90 |
+| 3005 | 5160.45 | 10/03/90 |
+| 3006 | 1098.16 | 10/03/90 |
+| 3007 |   75.75 | 10/04/90 |
+| 3008 | 4723.00 | 10/05/90 |
+| 3009 | 1713.23 | 10/04/90 |
+| 3010 | 1309.95 | 10/06/90 |
+| 3011 | 9891.88 | 10/06/90 |
++------+---------+----------+
+
+62) Count the number of non NULL rating fields in the Customers table (including repeats).
+
+SELECT COUNT(rating) FROM customers WHERE rating != 0 OR rating != NULL  ;
+output:
++---------------+
+| COUNT(rating) |
++---------------+
+|             7 |
++---------------+
+
+63) Write a query that gives the names of both the salesperson and the customer for each order after the order number. 
+
+SELECT onum, sname , cname FROM orders o , salespeople s , customers c WHERE o.cnum = c.cnum AND s.snum = o.snum ;
+output:
++------+---------+----------+
+| onum | sname   | cname    |
++------+---------+----------+
+| 3003 | Peel    | Hoffman  |
+| 3009 | AxelRod | Giovanni |
+| 3005 | Serres  | Liu      |
+| 3007 | Serres  | Grass    |
+| 3010 | Serres  | Grass    |
+| 3008 | Peel    | Clemens  |
+| 3011 | Peel    | Clemens  |
+| 3002 | Motika  | Pereira  |
+| 3001 | RifKin  | Cisneros |
+| 3006 | RifKin  | Cisneros |
++------+---------+----------+
+
+// with Join
+SELECT o.onum , s.sname , c.cname FROM orders o
+INNER JOIN customers c
+ON o.cnum = c.cnum
+INNER JOIN salespeople s
+ON c.snum = s.snum;
++------+---------+----------+
+| onum | sname   | cname    |
++------+---------+----------+
+| 3003 | Peel    | Hoffman  |
+| 3009 | AxelRod | Giovanni |
+| 3005 | Serres  | Liu      |
+| 3007 | Serres  | Grass    |
+| 3010 | Serres  | Grass    |
+| 3008 | Peel    | Clemens  |
+| 3011 | Peel    | Clemens  |
+| 3002 | Motika  | Pereira  |
+| 3001 | RifKin  | Cisneros |
+| 3006 | RifKin  | Cisneros |
++------+---------+----------+
+10 rows in set (0.03 sec)
+
+64) List the commissions of all salespeople servicing customers in London. 
+
+SELECT * FROM salespeople WHERE snum IN ( SELECT snum FROM customers WHERE city = "london") ;
+output: 
++------+-------+--------+------+
+| SNUM | SNAME | CITY   | COMM |
++------+-------+--------+------+
+| 1001 | Peel  | London |   12 |
++------+-------+--------+------+
+
+65) Write a query using ANY or ALL that will find all salespeople who have no customers located in their city. 
+
+SELECT * FROM salespeople 
+WHERE snum = ANY ( SELECT c.snum FROM customers c , salespeople s WHERE s.snum=c.snum and s.city != c.city ) ;
+
+output:
++------+---------+-----------+------+
+| SNUM | SNAME   | CITY      | COMM |
++------+---------+-----------+------+
+| 1002 | Serres  | Sanjose   |   13 |
+| 1003 | AxelRod | New York  |   10 |
+| 1004 | Motika  | London    |   11 |
+| 1007 | RifKin  | Barcelona |   15 |
++------+---------+-----------+------+
+
+SELECT * FROM salespeople
+INNER JOIN
+customers WHERE customers.snum = salespeople.snum AND customers.city != salespeople.city ;
++------+---------+-----------+------+------+----------+---------+--------+------+
+| SNUM | SNAME   | CITY      | COMM | CNUM | CNAME    | CITY    | RATING | SNUM |
++------+---------+-----------+------+------+----------+---------+--------+------+
+| 1003 | AxelRod | New York  |   10 | 2002 | Giovanni | Rome    |    200 | 1003 |
+| 1002 | Serres  | Sanjose   |   13 | 2004 | Grass    | Berlin  |    300 | 1002 |
+| 1004 | Motika  | London    |   11 | 2007 | Pereira  | Rome    |    100 | 1004 |
+| 1007 | RifKin  | Barcelona |   15 | 2008 | Cisneros | Sanjose |    300 | 1007 |
++------+---------+-----------+------+------+----------+---------+--------+------+
+
+
+66) Write a query using the EXISTS operator that selects all salespeople with customers located in their cities who are not assigned to them. 
+
+SELECT * FROM salespeople s WHERE EXISTS ( SELECT * FROM customers c WHERE c.city = s.city and s.snum != c.snum) ;
+
+output: 
++------+--------+---------+------+
+| SNUM | SNAME  | CITY    | COMM |
++------+--------+---------+------+
+| 1004 | Motika | London  |   11 |
+| 1008 | Fran   | London  |   25 |
+| 1002 | Serres | Sanjose |   13 |
++------+--------+---------+------+
+3 rows in set (0.00 sec)
+
+67) Write a query that selects all customers serviced by Peel or Motika. (Hint: The snum field relates the 2 tables to one another.) 
+
+SELECT cnum , cname FROM customers WHERE snum IN (SELECT snum FROM salespeople WHERE sname IN ("motika", "peel" ) ) ;
+
+output: 
++------+---------+
+| cnum | cname   |
++------+---------+
+| 2001 | Hoffman |
+| 2006 | Clemens |
+| 2007 | Pereira |
++------+---------+
+
+68) Count the number of salespeople registering orders for each day. (If a salesperson has more than one order on a given day, he or she should be counted only once.) 
+
+SELECT COUNT(DISTINCT snum) FROM orders GROUP BY odate ;
+output:
++----------------------+
+| COUNT(DISTINCT snum) |
++----------------------+
+|                    4 |
+|                    2 |
+|                    1 |
+|                    2 |
++----------------------+
+
+69) Find all orders attributed to salespeople who live in London.
+
+SELECT onum , amt FROM orders WHERE snum IN (SELECT snum FROM salespeople WHERE city = "london" ) ;
+output:
++------+---------+
+| onum | amt     |
++------+---------+
+| 3003 |  767.19 |
+| 3008 | 4723.00 |
+| 3011 | 9891.88 |
+| 3002 | 1900.10 |
++------+---------+
 
