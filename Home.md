@@ -1214,3 +1214,52 @@ output:
 +------+----------+------+--------+------+
 | 2002 | Giovanni | Rome |    200 | 1003 |
 +------+----------+------+--------+------+
+
+
+82) Write a query that counts the number of different non NULL city values in the customers table. 
+
+SELECT COUNT(DISTINCT(city)) FROM customers ;
+
+output:
++-----------------------+
+| COUNT(DISTINCT(city)) |
++-----------------------+
+|                     4 |
++-----------------------+
+
+83) Find the average amount from the Orders Table.
+
+SELECT AVG(amt) FROM orders;
++-------------+
+| AVG(amt)    |
++-------------+
+| 2665.840000 |
++-------------+
+
+
+84) Find all customers who are not located in SanJose and whose rating is above 200. 
+
+SELECT * FROM customers WHERE city != "sanjose" AND rating>200 ;
+output:
++------+-------+--------+--------+------+
+| CNUM | CNAME | CITY   | RATING | SNUM |
++------+-------+--------+--------+------+
+| 2004 | Grass | Berlin |    300 | 1002 |
++------+-------+--------+--------+------+
+
+85) Give a simpler way to write this query. SELECT snum, sname, city, comm FROM salespeople WHERE (comm > = 0.12 OR comm < 0.14); 
+
+SELECT * FROM salespeople;
+output:
++------+---------+-----------+------+
+| SNUM | SNAME   | CITY      | COMM |
++------+---------+-----------+------+
+| 1001 | Peel    | London    |   12 |
+| 1002 | Serres  | Sanjose   |   13 |
+| 1003 | AxelRod | New York  |   10 |
+| 1004 | Motika  | London    |   11 |
+| 1007 | RifKin  | Barcelona |   15 |
+| 1008 | Fran    | London    |   25 |
++------+---------+-----------+------+
+6 rows in set (0.00 sec)
+
