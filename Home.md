@@ -1293,6 +1293,8 @@ output:
 | 1002 | Serres | Sanjose |   13 | Liu     |
 +------+--------+---------+------+---------+
 
+88) Which salespeople have been assigned to the same city but get different commission percentages?
+
 89) Which salesperson has earned the maximum commission? 
 
 SELECT s.sname  , SUM(o.amt)*s.comm/100 AS Commission, s.snum FROM salespeople s , orders o WHERE s.snum = o.snum GROUP BY snum ORDER BY Commission DESC LIMIT 1;
@@ -1304,4 +1306,105 @@ output:
 | Peel  | 1845.848400 | 1001 |
 +-------+-------------+------+
 
-90) 
+90) Does the customer who has placed the maximum number of orders have the maximum rating?
+
+91) List all customers in descending order of customer rating.
+
+SELECT * FROM customers  ORDER BY rating DESC ;
+output:
++------+----------+---------+--------+------+
+| CNUM | CNAME    | CITY    | RATING | SNUM |
++------+----------+---------+--------+------+
+| 2004 | Grass    | Berlin  |    300 | 1002 |
+| 2008 | Cisneros | Sanjose |    300 | 1007 |
+| 2002 | Giovanni | Rome    |    200 | 1003 |
+| 2003 | Liu      | Sanjose |    200 | 1002 |
+| 2001 | Hoffman  | London  |    100 | 1001 |
+| 2006 | Clemens  | London  |    100 | 1001 |
+| 2007 | Pereira  | Rome    |    100 | 1004 |
++------+----------+---------+--------+------+
+
+
+92) On which days has Hoffman placed orders? 
+
+SELECT odate FROM orders WHERE cnum in ( SELECT cnum FROM customers WHERE cname = "hoffman") ;
+output: 
++----------+
+| odate    |
++----------+
+| 10/03/90 |
++----------+
+
+93) Which salesmen have no orders between 10/03/1990 and 10/05/1990? 
+
+SELECT sname FROM salespeople WHERE snum NOT IN (SELECT snum FROM orders WHERE odate BETWEEN "10/03/90" AND "10/05/90" ) ;
+output:
++-------+
+| sname |
++-------+
+| Fran  |
++-------+
+
+94) How many salespersons have succeeded in getting orders? 
+
+SELECT COUNT(distinct(snum)) FROM orders ;
++-----------------------+
+| COUNT(distinct(snum)) |
++-----------------------+
+|                     5 |
++-----------------------+
+
+95) How many customers have placed orders? 
+
+SELECT COUNT(DISTINCT(cnum)) FROM Orders ;
+output:
++-----------------------+
+| COUNT(DISTINCT(cnum)) |
++-----------------------+
+|                     7 |
++-----------------------+
+
+96) On which date has each salesman booked an order of maximum value?
+
+97) Who is the most successful salesperson?
+
+SELECT s.sname  , SUM(o.amt)*s.comm/100 AS Commission, s.snum FROM salespeople s , orders o WHERE s.snum = o.snum GROUP BY snum ORDER BY Commission DESC LIMIT 1;
+output:
+// Peel Got Maximum Commission Among all the Salespeople 
++-------+-------------+------+
+| sname | Commission  | snum |
++-------+-------------+------+
+| Peel  | 1845.848400 | 1001 |
++-------+-------------+------+
+
+
+SELECT snum,  count(snum) as No_of_orders from orders group by snum order By No_of_orders desc LIMIT 1;
+output:
+//Peel got Maximum Number of Orders 
++------+--------------+
+| snum | No_of_orders |
++------+--------------+
+| 1001 |            3 |
++------+--------------+
+
+// So peel is the Most Successful Salespeople among all the salespeople
+
+
+98) Which customers have the same rating? 
+
+SELECT c1.cname , c2.cname FROM customers c1 , customers c2 WHERE c1.rating = c2.rating AND c1.cnum!= c2.cnum;
+output:
++----------+----------+
+| cname    | cname    |
++----------+----------+
+| Clemens  | Hoffman  |
+| Pereira  | Hoffman  |
+| Liu      | Giovanni |
+| Giovanni | Liu      |
+| Cisneros | Grass    |
+| Hoffman  | Clemens  |
+| Pereira  | Clemens  |
+| Hoffman  | Pereira  |
+| Clemens  | Pereira  |
+| Grass    | Cisneros |
++----------+----------+
