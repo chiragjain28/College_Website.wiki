@@ -1263,3 +1263,45 @@ output:
 +------+---------+-----------+------+
 6 rows in set (0.00 sec)
 
+86) Which salespersons attend to customers not in the city they have been assigned to? 
+
+SELECT s.sname , s.city , c.cname , c.city FROM salespeople s
+INNER JOIN
+Customers c WHERE c.snum = s.snum AND s.city != c.city ;
+output:
++---------+-----------+----------+---------+
+| sname   | city      | cname    | city    |
++---------+-----------+----------+---------+
+| AxelRod | New York  | Giovanni | Rome    |
+| Serres  | Sanjose   | Grass    | Berlin  |
+| Motika  | London    | Pereira  | Rome    |
+| RifKin  | Barcelona | Cisneros | Sanjose |
++---------+-----------+----------+---------+
+
+87) Which salespeople get commission greater than 0.11 are serving customers rated less than 250? 
+
+SELECT s.* , c.cname as Serving FROM salespeople s
+INNER JOIN
+Customers c WHERE c.snum = s.snum AND s.comm>11 AND c.rating < 250 ;
+
+output:
++------+--------+---------+------+---------+
+| SNUM | SNAME  | CITY    | COMM | Serving |
++------+--------+---------+------+---------+
+| 1001 | Peel   | London  |   12 | Hoffman |
+| 1001 | Peel   | London  |   12 | Clemens |
+| 1002 | Serres | Sanjose |   13 | Liu     |
++------+--------+---------+------+---------+
+
+89) Which salesperson has earned the maximum commission? 
+
+SELECT s.sname  , SUM(o.amt)*s.comm/100 AS Commission, s.snum FROM salespeople s , orders o WHERE s.snum = o.snum GROUP BY snum ORDER BY Commission DESC LIMIT 1;
+output:
+
++-------+-------------+------+
+| sname | Commission  | snum |
++-------+-------------+------+
+| Peel  | 1845.848400 | 1001 |
++-------+-------------+------+
+
+90) 
