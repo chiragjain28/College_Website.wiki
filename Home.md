@@ -1,22 +1,21 @@
 SOLVE THE FOLLOWING QUERIES 
 
 1) List all the columns of the Salespeople table.
-SELECT * FROM Salespeople ;
+
+DESC salespeople ;
 output:
-+------+---------+-----------+------+
-| SNUM | SNAME   | CITY      | COMM |
-+------+---------+-----------+------+
-| 1001 | Peel    | London    |   12 |
-| 1002 | Serres  | Sanjose   |   13 |
-| 1003 | AxelRod | New York  |   10 |
-| 1004 | Motika  | London    |   11 |
-| 1007 | RifKin  | Barcelona |   15 |
-| 1008 | Fran    | London    |   25 |
-+------+---------+-----------+------+
-6 rows in set (0.00 sec)
++-------+--------------+------+-----+---------+-------+
+| Field | Type         | Null | Key | Default | Extra |
++-------+--------------+------+-----+---------+-------+
+| SNUM  | int          | NO   | PRI | NULL    |       |
+| SNAME | varchar(255) | YES  |     | NULL    |       |
+| CITY  | varchar(255) | YES  |     | NULL    |       |
+| COMM  | int          | YES  |     | NULL    |       |
++-------+--------------+------+-----+---------+-------+
+
 
 2) List all customers with a rating of 100. 
- SELECT * FROM CUSTOMERS WHERE RATING = 100 ;
+ SELECT * FROM customers WHERE rating = 100 ;
  output:
  +------+---------+--------+--------+------+
 | CNUM | CNAME   | CITY   | RATING | SNUM |
@@ -28,7 +27,7 @@ output:
 
 3) Find the largest order taken by each salesperson on each date. 
  
- SELECT s.SNAME , o.ONUM , o.ODATE , o.AMT FROM Salespeople AS s
+ SELECT s.sname , o.onum , o.odate , o.amt FROM Salespeople AS s
  INNER JOIN
  orders AS o
  WHERE o.snum = s.snum AND
@@ -46,7 +45,7 @@ output:
 
 4) Arrange the Order table by descending customer number.
 
-SELECT * FROM orders order by cnum desc ;
+SELECT * FROM orders ORDER BY cnum DESC ;
 output:
 +------+---------+----------+------+------+
 | ONUM | AMT     | ODATE    | CNUM | SNUM |
@@ -67,7 +66,7 @@ output:
 5) Find which salespeople currently have orders in the order table.
 
 // Without Join
-Select * from salespeople where snum in (select snum from orders) ;
+SELECT * FROM salespeople WHERE snum IN (SELECT snum FROM orders) ;
 output:
 +------+---------+-----------+------+
 | SNUM | SNAME   | CITY      | COMM |
@@ -81,9 +80,9 @@ output:
 5 rows in set (0.00 sec)
 
 // With Join
-select s.* from salespeople as s
-inner join
-orders as o where o.snum = s.snum group by s.snum ;
+SELECT s.* FROM salespeople AS s
+INNER JOIN
+orders AS o WHERE o.snum = s.snum GROUP BY s.snum ;
 output:
 +------+---------+-----------+------+
 | SNUM | SNAME   | CITY      | COMM |
@@ -99,9 +98,9 @@ output:
 
 6) List names of all customers matched with the salespeople serving them.
 
-select c.cname as Customer , s.sname as ServingBy from customers as c
-inner join
-Salespeople as s where c.snum = s.snum group by c.snum ;
+SELECT c.cname AS Customer , s.sname AS ServingBy FROM customers AS c
+INNER JOIN
+Salespeople AS s WHERE c.snum = s.snum GROUP BY c.snum ;
 output:
 +----------+-----------+
 | Customer | ServingBy |
@@ -115,7 +114,7 @@ output:
 
 7) Find the names and numbers of all salespeople who have more than one customer.
 
-select sname , snum from salespeople where snum in (select snum from customers group by snum having count(snum) > 1 );
+SELECT sname , snum FROM salespeople WHERE snum IN (SELECT snum FROM customers GROUP BY snum HAVING COUNT(snum) > 1 );
 output:
 +--------+------+
 | sname  | snum |
@@ -126,10 +125,10 @@ output:
 
 8) Count the orders of each of the salespeople and output the results in descending order. 
  
- select s.snum , s.sname , count(o.snum) as count from salespeople as s
- inner join
- orders as o where o.snum = s.snum
- group by o.snum order by count desc ;
+ SELECT s.snum , s.sname , COUNT(o.snum) AS count FROM salespeople AS s
+ INNER JOIN
+ orders AS o WHERE o.snum = s.snum
+ GROUP BY o.snum ORDER BY count DESC ;
 
  output :
 +------+---------+-------+
@@ -144,7 +143,7 @@ output:
 
 9) List the customer table if and only if one or more of the customers in the Customer table are located in SanJose. 
 
- select * from customers where (select count(city) from customers where city = 'sanjose')>=1 ;
+SELECT * FROM customers WHERE (SELECT COUNT(city) FROM customers WHERE city = 'sanjose')>=1 ;
 output:
 +------+----------+---------+--------+------+
 | CNUM | CNAME    | CITY    | RATING | SNUM |
@@ -160,7 +159,7 @@ output:
 
 10) Match salespeople to customers according to what city they live in.
 
-select sname , cname , s.city from salespeople as s , customers as c where c.city = s.city ;
+SELECT sname , cname , s.city FROM salespeople AS s , customers AS c WHERE c.city = s.city ;
 output:
 
 +--------+----------+---------+
@@ -178,7 +177,7 @@ output:
 
 11) Find all the customers in SanJose who have a rating above 200.
 
-select * from customers where city = "sanjose" and rating>=200 ;
+SELECT * FROM customers WHERE city = "sanjose" AND rating>=200 ;
 
 output:
 +------+----------+---------+--------+------+
@@ -190,7 +189,7 @@ output:
 
 12) List the names and commissions of all salespeople in London. 
 
-select sname , comm from salespeople where city = 'london' ;
+SELECT sname , comm FROM salespeople WHERE city = 'london' ;
 
 output:
 +--------+------+
@@ -204,7 +203,7 @@ output:
 
 13) List all the orders of Salesperson Motika from the orders table.
 # without join
-select * from orders where snum in (select snum from salespeople where sname = "motika") ;
+SELECT * FROM orders WHERE snum IN (SELECT snum FROM salespeople WHERE sname = "motika") ;
 output:
 +------+---------+----------+------+------+
 | ONUM | AMT     | ODATE    | CNUM | SNUM |
@@ -214,9 +213,9 @@ output:
 1 row in set (0.21 sec)
 
 # with JOIN
-select s.sname , o.* from salespeople as s
-inner join
-orders as o where o.snum = s.snum and s.sname = "motika" ;
+SELECT s.sname , o.* FROM salespeople AS s
+INNER JOIN
+orders AS o WHERE o.snum = s.snum AND s.sname = "motika" ;
 output:
 +--------+------+---------+----------+------+------+
 | sname  | ONUM | AMT     | ODATE    | CNUM | SNUM |
@@ -226,9 +225,9 @@ output:
 
 14) Find all customers who booked orders on October 3.
 
-select c.cnum ,c.cname , c.city , o.odate from customers as c
-inner join
-orders as o where o.cnum = c.cnum and o.odate = "10/03/90" order by c.cnum;
+SELECT c.cnum ,c.cname , c.city , o.odate FROM customers AS c
+INNER JOIN
+orders AS o WHERE o.cnum = c.cnum AND o.odate = "10/03/90" ORDER BY c.cnum;
 output:
 +------+----------+---------+----------+
 | cnum | cname    | city    | odate    |
@@ -241,7 +240,7 @@ output:
 +------+----------+---------+----------+
 
 15) Give the sums of the amounts from the Orders table, grouped by date, eliminating all those dates where the SUM was not at least 2000 above the maximum Amount. 
-select onum,sum(amt) as totalAmount ,odate from orders group by odate having totalAmount >= 2000;
+SELECT onum,sum(amt) AS totalAmount ,odate FROM orders GROUP BY odate HAVING totalAmount >= 2000;
 output:
 +------+-------------+----------+
 | onum | totalAmount | odate    |
@@ -254,7 +253,7 @@ output:
 
 16) Select all orders that had amounts that were greater than at least one of the orders from October 6.\
 
-select * from orders where amt > (select min(amt) from orders where odate="10/06/90") ;
+SELECT * FROM orders WHERE amt > (SELECT MIN(amt) FROM orders WHERE odate="10/06/90") ;
 output:
 +------+---------+----------+------+------+
 | ONUM | AMT     | ODATE    | CNUM | SNUM |
@@ -268,8 +267,8 @@ output:
 
 17) Write a query that uses the EXISTS operator to extract all salespeople who have customers with a rating of 300.
 
-select snum , sname from salespeople where exists 
-( select rating from customers where customers.snum=salespeople.snum and rating = 300 );
+SELECT snum , sname FROM salespeople WHERE EXISTS 
+(SELECT rating FROM customers WHERE customers.snum=salespeople.snum AND rating = 300 );
 
 output:
 +------+--------+
@@ -282,7 +281,7 @@ output:
 
 18) Find all customers whose cnum is 1000 above the snum of Serres. 
 
-select * from customers where cnum-1000 > (select snum from salespeople where sname = "serres") ;
+SELECT * FROM customers WHERE cnum-1000 > (SELECT snum FROM salespeople WHERE sname = "serres") ;
 output:
 +------+----------+---------+--------+------+
 | CNUM | CNAME    | CITY    | RATING | SNUM |
@@ -298,7 +297,7 @@ output:
 
 19) Give the salespeople’s commissions as percentages instead of decimal numbers. 
 
-select snum, sname , comm as CommissionPercent from salespeople ;
+SELECT snum, sname , comm AS CommissionPercent FROM salespeople ;
 output:
 
 +------+---------+-------------------+
@@ -315,7 +314,7 @@ output:
 
 20) Find the largest order taken by each salesperson on each date, eliminating those Maximum orders, which are less than 3000. 
 
-select s.snum , sname , o.amt , o.odate from salespeople as s , orders as o where exists(select amt from orders where s.snum = o.snum and o.amt > 3000 group by odate) ;
+SELECT s.snum , sname , o.amt , o.odate FROM salespeople AS s , orders AS o WHERE EXISTS(SELECT amt FROM orders WHERE s.snum = o.snum AND o.amt > 3000 GROUP BY odate) ;
 output:
 +------+--------+---------+----------+
 | snum | sname  | amt     | odate    |
@@ -328,7 +327,7 @@ output:
 
 21) List all the largest orders for October 3, for each salesperson.
 
-SELECT snum ,max(amt) from orders where odate = "10/03/90" group by snum ;
+SELECT snum ,MAX(amt) FROM orders WHERE odate = "10/03/90" GROUP BY snum ;
 output:
 +------+----------+
 | snum | max(amt) |
@@ -342,7 +341,7 @@ output:
 
 22) Find all customers located in cities where Serres has customers. 
 
-select cnum , cname , city from customers where city in (select city from customers where snum = (select snum from salespeople where sname = "serres")) ;
+SELECT cnum , cname , city FROM customers WHERE city IN (SELECT city FROM customers WHERE snum = (SELECT snum FROM salespeople WHERE sname = "serres")) ;
 output: 
 +------+----------+---------+
 | cnum | cname    | city    |
@@ -354,7 +353,7 @@ output:
 
 23) Select all customers with a rating above 200.
 
- select cnum , cname , city , rating from customers where rating > 200 ;
+SELECT cnum , cname , city , rating FROM customers WHERE rating > 200 ;
 output:
 +------+----------+---------+--------+
 | cnum | cname    | city    | rating |
@@ -364,7 +363,7 @@ output:
 +------+----------+---------+--------+
 
 24) Count the number of salespeople currently having orders in the orders table. 
- select count(distinct(snum)) as Salespeople_Orders from orders ;
+SELECT COUNT(DISTINCT(snum)) AS Salespeople_Orders FROM orders ;
 +--------------------+
 | Salespeople_Orders |
 +--------------------+
@@ -373,9 +372,9 @@ output:
 
 25) Write a query that produces all customers serviced by salespeople with a commission above 12%. Output the customer’s name, salesperson’s name and the salesperson’s rate of commission. 
 
-select c.cname , s.sname , s.comm from customers as c
-inner join
-salespeople as s where s.snum = c.snum and s.comm>12 ;
+SELECT c.cname , s.sname , s.comm FROM customers as c
+INNER JOIN
+salespeople AS s WHERE s.snum = c.snum AND s.comm>12 ;
 
 output:
 +----------+--------+------+
@@ -388,9 +387,9 @@ output:
 
 26) Find salespeople who have multiple customers. 
 
-select s.snum , s.sname , count(c.snum) as count from salespeople as s
-inner join
-customers as c where c.snum = s.snum group by c.snum having count>1 ;
+SELECT s.snum , s.sname , COUNT(c.snum) AS count FROM salespeople AS s
+INNER JOIN
+customers AS c WHERE c.snum = s.snum GROUP BY c.snum HAVING count>1 ;
 output:
 +------+--------+-------+
 | snum | sname  | count |
@@ -401,9 +400,9 @@ output:
 
 27) Find salespeople with customers located in their own cities.
 
-select s.sname , c.cname , s.city from salespeople as s
-inner join
-customers as c where c.city = s.city and c.snum = s.snum ;
+SELECT s.sname , c.cname , s.city FROM salespeople AS s
+INNER JOIN
+customers AS c WHERE c.city = s.city AND c.snum = s.snum ;
 output:
 +--------+---------+---------+
 | sname  | cname   | city    |
@@ -415,11 +414,12 @@ output:
 3 rows in set (0.00 sec)
 
 28) Find all salespeople whose name starts with ‘P’ and fourth character is ‘I’.
+SELECT * FROM salespeople WHERE SNAME LIKE "P__I%";
 Empty set (0.03 sec)
 
 29)  Write a query that uses a subquery to obtain all orders for the customer named ‘Cisneros’. Assume you do not know his customer number. 
 
-select onum , amt , odate , cnum from orders where cnum in (select cnum from customers where cname="cisneros") ;
+SELECT onum , amt , odate , cnum FROM orders WHERE cnum IN (SELECT cnum FROM customers WHERE cname="cisneros") ;
 output:
 +------+---------+----------+------+
 | onum | amt     | odate    | cnum |
@@ -431,9 +431,9 @@ output:
 
 30) Find the largest orders for Serres and Rifkin. 
 
-select s.sname , max(o.amt) from salespeople as s
-inner join
-orders as o where o.snum=s.snum group by o.snum having o.snum in (select snum from salespeople where sname = "serres" or sname="rifkin") ;
+SELECT s.sname , MAX(o.amt) FROM salespeople AS s
+INNER JOIN
+orders AS o WHERE o.snum=s.snum GROUP BY o.snum HAVING o.snum IN (SELECT snum FROM salespeople WHERE sname = "serres" OR sname="rifkin") ;
 
 output:
 +--------+------------+
@@ -446,7 +446,7 @@ output:
 31) Sort the salespeople table in the following order: snum, sname, commission, city. 
 
 // Sort By snum
-select * from salespeople order by snum ;
+SELECT * FROM salespeople ORDER BY snum ;
 output:
 +------+---------+-----------+------+
 | SNUM | SNAME   | CITY      | COMM |
@@ -460,7 +460,7 @@ output:
 +------+---------+-----------+------+
 
 // Sort By sname
-select * from salespeople order by sname ;
+select * FROM salespeople ORDER BY sname ;
 +------+---------+-----------+------+
 | SNUM | SNAME   | CITY      | COMM |
 +------+---------+-----------+------+
@@ -473,7 +473,7 @@ select * from salespeople order by sname ;
 +------+---------+-----------+------+
 
 // Sort By commision 
-select * from salespeople order by comm ;
+SELECT * FROM salespeople ORDER BY comm ;
 +------+---------+-----------+------+
 | SNUM | SNAME   | CITY      | COMM |
 +------+---------+-----------+------+
@@ -486,7 +486,7 @@ select * from salespeople order by comm ;
 +------+---------+-----------+------+
 
 // Sort By city 
-select * from salespeople order by city;
+SELECT * FROM salespeople ORDER BY city;
 +------+---------+-----------+------+
 | SNUM | SNAME   | CITY      | COMM |
 +------+---------+-----------+------+
