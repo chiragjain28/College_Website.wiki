@@ -1408,3 +1408,124 @@ output:
 | Clemens  | Pereira  |
 | Grass    | Cisneros |
 +----------+----------+
+
+
+99) Find all orders greater than the average for October 4th.
+
+SELECT * FROM orders WHERE amt > (SELECT AVG(amt) FROM orders WHERE odate = "10/04/90") ;
+output:
++------+---------+----------+------+------+
+| ONUM | AMT     | ODATE    | CNUM | SNUM |
++------+---------+----------+------+------+
+| 3002 | 1900.10 | 10/03/90 | 2007 | 1004 |
+| 3005 | 5160.45 | 10/03/90 | 2003 | 1002 |
+| 3006 | 1098.16 | 10/03/90 | 2008 | 1007 |
+| 3008 | 4723.00 | 10/05/90 | 2006 | 1001 |
+| 3009 | 1713.23 | 10/04/90 | 2002 | 1003 |
+| 3010 | 1309.95 | 10/06/90 | 2004 | 1002 |
+| 3011 | 9891.88 | 10/06/90 | 2006 | 1001 |
++------+---------+----------+------+------+
+
+100) List all customers with ratings above Grass’s average. 
+
+SELECT * FROM customers WHERE rating > (SELECT AVG(rating) FROM customers WHERE cname = "grass") ;
+output:
+Empty set (0.00 sec)
+
+101) Which customers have above average orders? 
+
+SELECT cnum , cname FROM customers WHERE cnum IN (SELECT cnum FROM orders WHERE amt > (SELECT AVG(amt) FROM orders)) ;
+output: 
++------+---------+
+| cnum | cname   |
++------+---------+
+| 2003 | Liu     |
+| 2006 | Clemens |
++------+---------+
+
+102) Select the total amount in orders for each salesperson for which the total is greater than the amount of the largest order in the table.
+
+SELECT snum , total FROM (SELECT snum , SUM(amt) as total FROM orders GROUP BY snum) as Table1 WHERE total > (SELECT MAX(amt) FROM orders) ;
++------+----------+
+| snum | total    |
++------+----------+
+| 1001 | 15382.07 |
++------+----------+
+1 row in set (0.00 sec)
+
+103) Give names and numbers of all salespersons that have more than one customer? 
+
+SELECT s.snum , s.sname FROM salespeople s, ( SELECT snum , COUNT(snum) AS Count FROM customers GROUP BY snum) AS t WHERE t.snum = s.snum AND t.count>1 ;
+output:
++------+--------+
+| snum | sname  |
++------+--------+
+| 1001 | Peel   |
+| 1002 | Serres |
++------+--------+
+
+104) Select all salespeople by name and number who have customers in their city whom they don’t service.
+
+SELECT s.snum , s.sname , c.cname , s.city FROM salespeople s
+INNER JOIN
+customers c WHERE s.city = c.city AND s.snum != c.snum ;
+output:
++------+--------+----------+---------+
+| snum | sname  | cname    | city    |
++------+--------+----------+---------+
+| 1004 | Motika | Hoffman  | London  |
+| 1008 | Fran   | Hoffman  | London  |
+| 1004 | Motika | Clemens  | London  |
+| 1008 | Fran   | Clemens  | London  |
+| 1002 | Serres | Cisneros | Sanjose |
++------+--------+----------+---------+
+
+105) Does the total amount in orders by customer in Rome and London, exceed the commission paid to salesperson in London, and New York by more than 5 times? 
+
+// total amount in orders by customer in Rome and London is 18995.40
+SELECT SUM(amt) AS total from orders WHERE cnum in (SELECT cnum FROM customers WHERE city IN("rome","london")) ;
++----------+
+| total    |
++----------+
+| 18995.40 |
++----------+
+// Commission paid to salesperson in London, and New York
+SELECT SUM(o.amt)*s.comm/100 AS commission FROM salespeople s , orders o WHERE s.snum = o.snum AND s.city IN ("London" , "newyork") ;
++-------------+
+| commission  |
++-------------+
+| 2073.860400 |
++-------------+
+
+// According to Ques
+// Does the total Amount exceed the commission by more than 5 times 
+// total > 5 * commission
+// 18995.40 > 5 * 2073.860
+// 18995.40 > 10369.3 
+// So yeah , it does exceed more than 5 times
+
+106) Which are the date, order number, amt and city for each salesperson (by name) for the maximum order he has obtained? 
+
+SELECT s.sname ,s.city, o.onum , MAX(o.amt) , o.odate FROM salespeople s
+INNER JOIN
+orders o WHERE s.snum = o.snum GROUP BY s.sname;
+output:
++---------+-----------+------+------------+----------+
+| sname   | city      | onum | MAX(o.amt) | odate    |
++---------+-----------+------+------------+----------+
+| RifKin  | Barcelona | 3001 |    1098.16 | 10/03/90 |
+| Motika  | London    | 3002 |    1900.10 | 10/03/90 |
+| Peel    | London    | 3003 |    9891.88 | 10/03/90 |
+| Serres  | Sanjose   | 3005 |    5160.45 | 10/03/90 |
+| AxelRod | New York  | 3009 |    1713.23 | 10/04/90 |
++---------+-----------+------+------------+----------+
+
+107) Which salesperson is having lowest commission?
+
+SELECT s.sname,SUM(o.amt)*s.comm/100 AS Commission, s.snum FROM salespeople s ,orders o WHERE s.snum = o.snum GROUP BY snum ORDER BY Commission LIMIT 1;
+output:
++--------+------------+------+
+| sname  | Commission | snum |
++--------+------------+------+
+| RifKin | 167.527500 | 1007 |
++--------+------------+------+
