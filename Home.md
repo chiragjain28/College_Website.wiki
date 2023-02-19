@@ -522,6 +522,16 @@ output:
 +------+----------+---------+
 
 33) Select all the possible combinations of customers you can assign. 
+SELECT c1.cname, c2.cname FROM customers c1,customers c2 WHERE c1.snum = c2.snum AND c1.cnum != c2.cnum;
+output:
++---------+---------+
+| cname   | cname   |
++---------+---------+
+| Hoffman | Clemens |
+| Liu     | Grass   |
+| Grass   | Liu     |
+| Clemens | Hoffman |
++---------+---------+
 
 34) Select all orders that are greater than the average for October 4. 
 
@@ -540,6 +550,18 @@ output:
 +------+---------+----------+------+------+
 
 35) Write a select command using correlated subquery that selects the names and numbers of all customers with ratings equal to the maximum for their city. 
+
+SELECT * FROM customers c1 WHERE rating = (SELECT MAX(rating) FROM customers c2 WHERE c1.city = c2.city);
+output:
++------+----------+---------+--------+------+
+| CNUM | CNAME    | CITY    | RATING | SNUM |
++------+----------+---------+--------+------+
+| 2001 | Hoffman  | London  |    100 | 1001 |
+| 2002 | Giovanni | Rome    |    200 | 1003 |
+| 2004 | Grass    | Berlin  |    300 | 1002 |
+| 2006 | Clemens  | London  |    100 | 1001 |
+| 2008 | Cisneros | Sanjose |    300 | 1007 |
++------+----------+---------+--------+------+
 
 36) Write a query that totals the orders for each day and places the results in descending order. 
 
@@ -586,10 +608,19 @@ SELECT * FROM orders WHERE amt < ( SELECT MAX(amt) FROM orders WHERE cnum IN (SE
 
 39) Find all orders with above average amounts for their customers. 
 
+SELECT * FROM orders WHERE amt > (SELECT AVG(amt) FROM Orders) ;
+output:
++------+---------+----------+------+------+
+| ONUM | AMT     | ODATE    | CNUM | SNUM |
++------+---------+----------+------+------+
+| 3005 | 5160.45 | 10/03/90 | 2003 | 1002 |
+| 3008 | 4723.00 | 10/05/90 | 2006 | 1001 |
+| 3011 | 9891.88 | 10/06/90 | 2006 | 1001 |
++------+---------+----------+------+------+
 
 40) Write a query that selects the highest rating in each city.
 
-select city , max(rating) as highest_Rating from customers group by city ;
+SELECT city , MAX(rating) AS highest_Rating FROM customers GROUP BY city ;
 output:
 +---------+----------------+
 | city    | highest_Rating |
@@ -1295,6 +1326,21 @@ output:
 
 88) Which salespeople have been assigned to the same city but get different commission percentages?
 
+SELECT snum , sname FROM salespeople
+WHERE snum IN (SELECT c1.snum FROM customers c1
+               INNER JOIN
+               customers c2 WHERE c1.city = c2.city AND c1.snum != c2.snum);
+
+output:
++------+---------+
+| snum | sname   |
++------+---------+
+| 1002 | Serres  |
+| 1003 | AxelRod |
+| 1004 | Motika  |
+| 1007 | RifKin  |
++------+---------+
+
 89) Which salesperson has earned the maximum commission? 
 
 SELECT s.sname  , SUM(o.amt)*s.comm/100 AS Commission, s.snum FROM salespeople s , orders o WHERE s.snum = o.snum GROUP BY snum ORDER BY Commission DESC LIMIT 1;
@@ -1307,6 +1353,18 @@ output:
 +-------+-------------+------+
 
 90) Does the customer who has placed the maximum number of orders have the maximum rating?
+
+SELECT cname , rating , No_of_orders FROM customers c1 , (SELECT cnum , count(cnum) as No_of_orders from orders group by cnum having count(cnum) > 1) AS c2 WHERE c1.cnum = c2.cnum;
+output:
++----------+--------+--------------+
+| cname    | rating | No_of_orders |
++----------+--------+--------------+
+| Grass    |    300 |            2 |
+| Clemens  |    100 |            2 |
+| Cisneros |    300 |            2 |
++----------+--------+--------------+
+
+// Grass , clemens and cisneros has maximum order but only grass and cisneros got the highest rating.
 
 91) List all customers in descending order of customer rating.
 
@@ -1365,6 +1423,21 @@ output:
 +-----------------------+
 
 96) On which date has each salesman booked an order of maximum value?
+
+SELECT s.snum , s.sname , o.odate , max(o.amt) FROM orders o
+INNER JOIN
+Salespeople s WHERE s.snum = o.snum GROUP BY s.snum ;
+
+output:
++------+---------+----------+------------+
+| snum | sname   | odate    | max(o.amt) |
++------+---------+----------+------------+
+| 1007 | RifKin  | 10/03/90 |    1098.16 |
+| 1004 | Motika  | 10/03/90 |    1900.10 |
+| 1001 | Peel    | 10/03/90 |    9891.88 |
+| 1002 | Serres  | 10/03/90 |    5160.45 |
+| 1003 | AxelRod | 10/04/90 |    1713.23 |
++------+---------+----------+------------+
 
 97) Who is the most successful salesperson?
 
@@ -1529,3 +1602,5 @@ output:
 +--------+------------+------+
 | RifKin | 167.527500 | 1007 |
 +--------+------------+------+
+
+
